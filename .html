@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NXT Air — Internet Without Internet (Futuristic Demo)</title>
+<style>
+  :root{
+    --bg:#03061a;
+    --panel: rgba(255,255,255,0.03);
+    --glass: rgba(255,255,255,0.04);
+    --accent1:#00ffd5;
+    --accent2:#6a5cff;
+    --muted: rgba(230,240,255,0.75);
+    --card-shadow: 0 12px 40px rgba(2,8,23,0.6);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:
+    radial-gradient(800px 300px at 10% 10%, rgba(106,92,255,0.08), transparent),
+    radial-gradient(700px 260px at 90% 90%, rgba(0,255,213,0.04), transparent),
+    var(--bg);color:#eaf6f2}
+  .wrap{max-width:1100px;margin:28px auto;padding:26px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent2),var(--accent1));font-weight:800;color:#051027}
+  h1{margin:0;font-size:18px}
+  .muted{color:var(--muted);font-size:13px}
+  nav{display:flex;gap:10px}
+  .btn{border:1px solid rgba(255,255,255,0.06);padding:10px 14px;border-radius:999px;background:transparent;color:inherit;cursor:pointer}
+  .primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));border:none;color:#061029;font-weight:700}
+  main{display:grid;grid-template-columns:1fr 380px;gap:26px;margin-top:26px;align-items:start}
+  .hero h2{font-size:44px;margin:0;line-height:1.02;background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;color:transparent}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;box-shadow:var(--card-shadow);border:1px solid var(--glass)}
+  .founder{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .avatar{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent2),var(--accent1));font-weight:700;color:#051029}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .feature{padding:14px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
+  footer{margin-top:32px;text-align:center;color:var(--muted);font-size:13px}
+  .status-badge{position:fixed;right:18px;bottom:18px;padding:10px 12px;border-radius:10px;background:rgba(2,8,20,0.8);backdrop-filter:blur(6px);display:flex;gap:10px;align-items:center;border:1px solid rgba(255,255,255,0.03)}
+  .status-dot{width:10px;height:10px;border-radius:50%}
+  .online{background:linear-gradient(90deg,var(--accent1),#3df2b4);box-shadow:0 10px 30px rgba(0,255,213,0.12)}
+  .offline{background:#ff6b6b}
+  pre{background:#041028;padding:12px;border-radius:8px;overflow:auto;max-height:260px}
+  textarea{width:100%;height:120px;background:#021025;border-radius:8px;padding:10px;border:1px solid rgba(255,255,255,0.03);color:#cfeee6}
+  .small{font-size:13px;color:var(--muted)}
+  @media (max-width:900px){main{grid-template-columns:1fr;}.features{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">NXT</div>
+        <div>
+          <h1>NXT Air — Internet Without Internet</h1>
+          <div class="muted">Prototype • Anurag & Anushka</div>
+        </div>
+      </div>
+      <nav>
+        <button class="btn">Docs</button>
+        <button class="btn">Demo</button>
+        <button class="btn primary" id="getStarted">Get Started</button>
+      </nav>
+    </header>
+
+    <main>
+      <section>
+        <div class="card">
+          <h2>Local-first communications for resilient communities</h2>
+          <p class="small">Connect, chat, and share data locally using BLE + WebRTC. Designed for offline scenarios — disaster response, campuses, and rural connectivity.</p>
+
+          <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn primary" id="btnBluetooth">🔵 Connect Bluetooth Device</button>
+            <button class="btn" id="btnMock">🧩 Toggle Mock Bluetooth</button>
+            <button class="btn" id="btnMakeOffer">🛰 Create WebRTC Offer</button>
+            <button class="btn" id="btnSetAnswer">📥 Paste Remote Answer</button>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="small" style="margin-bottom:6px">Bluetooth status / actions:</div>
+            <div id="btLog" style="min-height:36px;color:var(--muted)"></div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="small">WebRTC signaling (manual) — share the offer with a peer, have them paste the offer at their end and give you their answer JSON back, paste it here:</div>
+            <textarea id="signaling" placeholder="Offer / Answer JSON here (copy & paste)"></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn" id="btnCopyOffer">Copy Offer JSON</button>
+              <button class="btn" id="btnSendMessage">Send Test Message</button>
+              <div class="small" id="webrtcStatus">WebRTC: disconnected</div>
+            </div>
+            <div style="margin-top:10px">
+              <div class="small">Message log:</div>
+              <pre id="msgLog">—</pre>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:18px" class="card">
+          <h3>Advantages & Vision</h3>
+          <div class="features" style="margin-top:12px">
+            <div class="feature"><strong>Resilient Communication</strong><br><span class="small">Works when global internet is unavailable using local P2P and mesh-friendly strategies.</span></div>
+            <div class="feature"><strong>Secure Data Flow</strong><br><span class="small">Encrypted device-to-device channels and ephemeral peer sessions protect privacy.</span></div>
+            <div class="feature"><strong>Community Ready</strong><br><span class="small">Designed for disaster relief, remote campuses and temporary events.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="card">
+          <h4>Team</h4>
+          <div class="founder"><div class="avatar">A</div><div><strong>Anurag</strong><div class="small">Co-Founder & CEO</div></div></div>
+          <div class="founder"><div class="avatar">An</div><div><strong>Anushka</strong><div class="small">Co-Founder & CEO</div></div></div>
+          <div class="small" style="margin-top:8px">Demo tips: Use Chrome, open the page on all machines, exchange offer/answer JSON manually for WebRTC connect.</div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h4>Network</h4>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div id="netDot" class="status-dot online"></div>
+            <div id="netTxt">Online</div>
+          </div>
+          <div style="margin-top:8px" class="small">Simulate offline using DevTools → Network → Offline for testing UI.</div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div class="small">© Anurag & Anushka — NXT Air • Non-Profit Initiative • Viksit Bharat Buildathon</div>
+    </footer>
+  </div>
+
+  <div class="status-badge" id="statusBadge"><div id="statusDot" class="status-dot online"></div><div id="statusText">Online</div></div>
+
+<script>
+/* ---------- Network status UI ---------- */
+function updateNet(){
+  const dot=document.getElementById('statusDot');
+  const txt=document.getElementById('statusText');
+  const netDot=document.getElementById('netDot');
+  const netTxt=document.getElementById('netTxt');
+  if(navigator.onLine){
+    dot.classList.remove('offline');dot.classList.add('online');
+    netDot.classList.remove('offline');netDot.classList.add('online');
+    txt.textContent='Online';netTxt.textContent='Online';
+  } else {
+    dot.classList.remove('online');dot.classList.add('offline');
+    netDot.classList.remove('online');netDot.classList.add('offline');
+    txt.textContent='Offline';netTxt.textContent='Offline';
+  }
+  console.log(navigator.onLine?'✅ Internet Connected':'❌ No Internet');
+}
+window.addEventListener('online',updateNet);
+window.addEventListener('offline',updateNet);
+updateNet();
+
+/* ---------- Bluetooth logic ---------- */
+let useMockBluetooth=false;let lastDevice=null;
+const btLog=document.getElementById('btLog');
+function logBT(msg){btLog.textContent=msg;console.log('[BT]',msg);}
+function installMockBluetooth(){
+  if(navigator.bluetooth&&navigator.bluetooth.__isMock)return;
+  const mock={__isMock:true,requestDevice:async(opts)=>({name:'MockDevice',id:'mock-1',gatt:{connect:async()=>({getPrimaryService:async()=>({getCharacteristic:async()=>({readValue:async()=>{const b=new ArrayBuffer(1);const dv=new DataView(b);dv.setUint8(0,88);return dv;}})})})}})};
+  try{navigator.bluetooth=mock;logBT('Mock Bluetooth installed');}catch(e){logBT('Cannot mock Bluetooth');}
+}
+document.getElementById('btnMock').addEventListener('click',()=>{useMockBluetooth=!useMockBluetooth;if(useMockBluetooth)installMockBluetooth();btLog.textContent=useMockBluetooth?'Mock Bluetooth ON — press Connect':'Mock Bluetooth OFF';});
+document.getElementById('btnBluetooth').addEventListener('click',async()=>{
+  if(!('bluetooth'in navigator)){logBT('Web Bluetooth not available');alert('Use Chrome with HTTPS');return;}
+  try{
+    logBT('Requesting device...');
+    const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['battery_service']});
+    lastDevice=device;
+    logBT('Selected: '+(device.name||device.id));
+    device.addEventListener('gattserverdisconnected',()=>logBT('Device disconnected'));
+    const server=await device.gatt.connect();
+    logBT('GATT connected');
+    const service=await server.getPrimaryService('battery_service');
+    const char=await service.getCharacteristic('battery_level');
+    const val=await char.readValue();
+    alert('Battery level: '+val.getUint8(0)+'%');
+  }catch(err){logBT('Bluetooth error: '+err.message);}
+});
+
+/* ---------- WebRTC simple signaling ---------- */
+let pc=null;let dc=null;
+const msgLog=document.getElementById('msgLog');
+const webrtcStatus=document.getElementById('webrtcStatus');
+function appendMsg(s){const prev=msgLog.textContent.trim()==='—'?'':msgLog.textContent+'\n';msgLog.textContent=prev+s;}
+document.getElementById('btnMakeOffer').addEventListener('click',async()=>{
+  pc=new RTCPeerConnection();
+  pc.onconnectionstatechange=()=>webrtcStatus.textContent='WebRTC: '+pc.connectionState;
+  dc=pc.createDataChannel('nxt-data');
+  dc.onopen=()=>{appendMsg('[Connected]');webrtcStatus.textContent='WebRTC: connected';};
+  dc.onmessage=(e)=>appendMsg('[Peer] '+e.data);
+  const offer=await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  setTimeout(()=>{document.getElementById('signaling').value=JSON.stringify(pc.localDescription);appendMsg('[Offer created — share JSON]');},700);
+});
+document.getElementById('btnSetAnswer').addEventListener('click',async()=>{
+  const txt=document.getElementById('signaling').value.trim();if(!txt)return alert('Paste JSON first');
+  const obj=JSON.parse(txt);
+  if(!pc&&obj.type==='offer'){
+    pc=new RTCPeerConnection();
+    pc.ondatachannel=(ev)=>{dc=ev.channel;dc.onmessage=(e)=>appendMsg('[Peer] '+e.data);dc.onopen=()=>webrtcStatus.textContent='WebRTC: connected';};
+    await pc.setRemoteDescription(obj);
+    const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+    setTimeout(()=>{document.getElementById('signaling').value=JSON.stringify(pc.localDescription);appendMsg('[Answer created — send back]');},700);
+    return;
+  }
+  if(pc&&obj.type==='answer'){await pc.setRemoteDescription(obj);appendMsg('[Answer set — waiting for channel]');}
+});
+document.getElementById('btnCopyOffer').addEventListener('click',()=>{const txt=document.getElementById('signaling').value;if(!txt)return alert('No offer yet');navigator.clipboard.writeText(txt).then(()=>alert('Offer copied'));});
+document.getElementById('btnSendMessage').addEventListener('click',()=>{if(!dc||dc.readyState!=='open')return alert('Not connected');const msg='Hello from '+navigator.userAgent+' @'+new Date().toLocaleTimeString();dc.send(msg);appendMsg('[You] '+msg);});
+document.getElementById('getStarted').addEventListener('click',()=>{alert('Welcome! Try Bluetooth + WebRTC demo.');});
+</script>
+</body>
+</html>
